@@ -20,14 +20,15 @@ impl Policy for Solution {
     }
 
     fn pop(&mut self, f: Capacity, _t: Duration) -> Option<WaitingTask> {
-        if self.q.is_empty() {
-            return None; // my comment: if the queue is empty we do not return anything
-        }
-        if f.fits(&self.q[0]) {
-            return self.q.pop_front(); // my comment: this function is looking for a task at the front and 
-            // seeing if there is enough resources (fits) and if there is it removes it from the line
-        }
-        None // front job doesnt fit so everybody waits. NO CUTTING
+        let index = self.q.iter().position(|task| f.fits(task))?;
+        self.q.remove(index) 
+    // my comment: this function is looking for a task at the front and 
+    // seeing if there is enough resources (fits) and if there is it removes it from the line
+    
+    // new solution above: allows the schduler to scan through queue and look for tasks
+    // that fits the workers 
+    
+    // front job doesnt fit so everybody waits. NO CUTTING
     }
 
     fn len(&self) -> usize {

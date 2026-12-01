@@ -3,6 +3,8 @@ Step 1. Perplexity
 Step 2. Comprehension
     The way i decided to go about this is to break down each step of the code in solution.rs to figure out exaclty what the previous programmers code was doing. I decided to comment underneath every helper function and do a full code analysis at the end of the code to better help me understand the problem areas and what can be better. As i am writing these steps, i just completed and commited my comments on the solution analysis. 
 
-    I have finished the test.rs file analysis and know what i need to add now. The tests basically test how the program will work with heavy tasks, small tasks, keeping track of timestamps, not going over budgets or the amount of workers, and purposfully creating tests to see if the program will crash when it should. There is also tests left out for me to add when solutions is fixed. 
+    I have finished the test.rs file analysis and know what i need to add now. The tests basically test how the program will work with heavy tasks, small tasks, keeping track of timestamps, not going over budgets or the amount of workers, and purposfully creating tests to see if the program will crash when it should. There is also tests left out for me to add when solutions is fixed. i commited my comments and the first 2 steps in cycle. 
+Step 3. Engagement
+    
 
     
