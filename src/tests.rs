@@ -35,6 +35,9 @@ impl Policy for Baseline {
     fn len(&self) -> usize {
         self.waiting.len()
     }
+    // follows the same first come first serve logic from solutions
+    // this shows that we have to make the solution allow smaller tasks in front of 
+    // bigger tasks 
 }
 
 fn run_tasks(tasks: VecDeque<Task>, interval: Duration) -> RunReport {
@@ -84,6 +87,9 @@ fn cpu_budget_limits_expensive_tasks() {
     assert!(result.counters.peak_cpu <= CPU_BUDGET);
     assert_eq!(result.counters.workers_reserved, 0);
     assert_eq!(result.counters.cpu_reserved, 0);
+
+    // debug on solutions dispatch with cpu reservation
+    // will crash due to workers going above 2 and cpu above 100
 }
 
 #[test]
@@ -120,6 +126,9 @@ fn workers_accept_tasks_when_arrivals_are_slower_than_processing() {
     assert_eq!(result.counters.completed, 3);
     assert_eq!(result.counters.workers_reserved, 0);
     assert_eq!(result.counters.cpu_reserved, 0);
+
+    // another bug here due to program stopping before producer
+    // is done creating jobs. When faster jobs arrive, the program stops 
 }
 
 #[test]
@@ -309,3 +318,11 @@ fn compare_solution_with_baseline() {
         100.0 * (baseline - candidate) / baseline
     );
 }
+
+// my comments: what do i need to add? 
+// after analyzing the tests and seeing what they each do and what their purpose is, i
+// saw that there is no test to check for multiple threads runnings and finishng at the
+// same time, which is because the orginial code doesnt do that and mixing heavy and light
+// tasks to see if the new solution is faster than baseline (FCFS logic). i need to add those
+// tests and fix the solution so that the 2 tasks marked above that will crash work with the 
+// the new solution. 
