@@ -318,7 +318,81 @@ fn compare_solution_with_baseline() {
         100.0 * (baseline - candidate) / baseline
     );
 }
+#[test]
+fn workers_execute_tasks_in_parallel(){
+    let mut queue = VecDeque::new();
+    for id in 1..=4 {
+        queue.push_back(Task {
+            id,
+            kind: TaskKind::Io,
+            duration_ms: 50,
+            cpu_cost: 20,
+        });
+    }
+    let result = run_tasks(queue, Duration::ZERO);
+    assert_eq!(result.counters.completed, 4);
+    assert!(
+        result.makespan() < Duration::from_millis(150),
+        "Expected parallel execution under 150 ms, but took {:?}",
+        result.makespan()
 
+    );
+}
+#[test]
+fn backfilling_allows_smaller_task_to_skip() {
+    let mut queue = VecDeque::new();
+    queue.push_back(Task{
+        id: 1,
+        kind: TaskKind::Io,
+        duration_ms: 60,
+        cpu_cost: 60,
+    });
+    queue.push_back(Task {
+        id: 2,
+        kind: TaskKind::Io,
+        duration_ms: 60,
+        cpu_cost: 60,
+    });
+     queue.push_back(Task {
+        id: 3,
+        kind: TaskKind::Io,
+        duration_ms: 20,
+        cpu_cost: 20,
+    });
+
+    let result = run_tasks(queue, Duration::ZERO);
+    assert_eq!(result.counters.completed, 3);
+
+    let task1 = result.tasks.iter().find(|t| t.id ==1).unwrap();
+    let task2 = result.tasks.iter().find(|t| t.id ==3).unwrap();
+    assert!(
+        task3.start < task1.finish,
+        "Task 3 should have backfilled while Task 1 was still running"
+    );
+}
+#[test]
+fn staggered_bursts_respect_budget_and_doenst_stop_early(){
+    let mut queue = VecDeque::new();
+    for id in 1..=4 {
+        queue.push_back(Task {
+            id,
+            kind: TaskKind::Io,
+            duration_ms: 20
+            cpu_cost: 60,
+        });
+    }
+    let arrivals = vec![
+        Duration::from_millis(0),
+        Duration::from_millis(1),
+        Duration::from_millis(100),
+        Duration:;from_millis(101),
+    ];
+
+    let result = run_tasks_at(queue, arrivals);
+    assert_eq!(result.counters.completed, 4);
+    assert_eq!(result.counters.peak_cpu, 60);
+    assert_eq!(result.counters.peak_workers, 1);
+}
 // my comments: what do i need to add? 
 // after analyzing the tests and seeing what they each do and what their purpose is, i
 // saw that there is no test to check for multiple threads runnings and finishng at the
