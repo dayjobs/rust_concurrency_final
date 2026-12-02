@@ -5,6 +5,12 @@ Step 2. Comprehension
 
     I have finished the test.rs file analysis and know what i need to add now. The tests basically test how the program will work with heavy tasks, small tasks, keeping track of timestamps, not going over budgets or the amount of workers, and purposfully creating tests to see if the program will crash when it should. There is also tests left out for me to add when solutions is fixed. i commited my comments and the first 2 steps in cycle. 
 Step 3. Engagement
-    
+    1. Attempt
+        What i am going to attempt is to fix the pop, dispatch, on_start, free_cap, should_stop, and run_worker functions as this is where i found the more important bugs and update whatever functions i need to as i go. 
+    2. Consultation
+        Starting with pop, i will tackle the bug of not letting smaller tasks through when a bigger task is in the front. So creating a function that will scan the queue of tasks and match it to a worker vs matching the workers to the task. This will help the queue finish faster by keeping all availble workers busy. Then gong to dispatch to attack the bug of the cpu budget. Here i want to mak sure the budget and workers are update at dispatch rather than at the start of the task so that there is an accuate account of how much space is available in the budget. Then onto the should_stop function that has the error of stoping before the producer finishes making tasks causing that quiet pause they are complaining about. Here its a simple fix of stopping the program when the producer finishes, nothing is waiting, and all tasks dispatched are complete. Lastly, fixing the run_worker function wil help the tasks run simutaneously but creating a loop just for the lock() so that it unlocks right after a task is recieved rather than after it is done. 
+
+    3. Implementation:
+        Looking at my solutions file, you can see that in pop, the let index iterates through the queue looking for a tasks that fits the workers and capacity and when it finds one it removes the task. In dispatch, i did a similar if statement to the one in the original code in on_start so that it reserves the cpu space and workers on dispatch. Because of this change, i needed to update on_start to just increment the counter because it is no longer reserving space. The free_cap function also needed to be update because it doesnt need the min(100) tied to cpu_reserved because the dispatch fixes the potential overflow. Next is should_stop, where i just updated the code to e && z && (c.completed == c.arrived) like i had explained previously. Lastly is the run_workers, where i created a loop just for the rx.lock().unwrap().recv() so that it unlocks after a task is recieved rather than when a tasks is done like the original. 
 
     

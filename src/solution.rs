@@ -49,10 +49,18 @@ impl Solution {
     pub(crate) fn on_dispatch(c: &mut Counters, _t: &Task) {
         c.workers_reserved += 1;
         c.dispatched += 1;
+        c.cpu_reserved += t.cpu_cost;
+
         if c.workers_reserved > c.peak_workers {
             c.peak_workers = c.workers_reserved;
-        
         }
+        if c.cpu_reserved > c.peak_cpu {
+            c.peak_cpu = c.cpu_reserved;
+        }
+        // my fix: now dispatch reserves workers and cpu space right as task is dispatched 
+        // not when task is starting
+
+
         // my comments: this function is keeping track of the count of reserved workers 
         // and dispatched tasks. it runs when a task is handed to a worker
     }
@@ -60,10 +68,9 @@ impl Solution {
     // ok NOW the job is actually running so NOW it uses budget. zero wasted budget
     pub(crate) fn on_start(c: &mut Counters, t: &Task) {
         c.started += 1;
-        c.cpu_reserved += t.cpu_cost;
-        if c.cpu_reserved > c.peak_cpu {
-            c.peak_cpu = c.cpu_reserved;
-        }
+
+        // my fix: now start only increments counter
+
         // my comments: this function increases the started count (when a worker starts a job)
         // and updates the CPU requirements (all the cpu variables). runs when worker starts job
     }
@@ -73,7 +80,9 @@ impl Solution {
     pub(crate) fn free_cap(c: &Counters) -> Capacity {
         Capacity {
             slots: NUM_WORKERS - c.workers_reserved,
-            budget: 100 - c.cpu_reserved.min(100),
+            budget: CPU_BUDGET - c.cpu_reserved,
+
+            // my fix: delete min(100) because there is no more overflow 
         }
 
     // my comments: this function takes care of how many workers are left in the system and also 
@@ -84,8 +93,10 @@ impl Solution {
     // ALSO stop when every job that came in is finished. jobs come nonstop so that
     // means we are done. this way it never gets stuck at the end!!
     pub(crate) fn should_stop(c: &Counters, e: bool, z: bool) -> bool {
-        let d = c.completed > 0 && c.completed == c.arrived;
-        e && (z || d)
+        e && z && (c.completed == c.arrived)
+
+        // my fix: now program stops when producer finishes and nothing is waiting in line
+        // also that every task arrived is complete
 
         // my comments: this decides when the worker stops and completes the job. 
         // either the waiting line is empty (e) and the task producer is done (z) 
@@ -100,11 +111,16 @@ impl Solution {
         p: Arc<Pool>,
     ) -> Vec<TaskRecord> {
         let mut v = Vec::new();
-        while let Ok(x) = rx.lock().unwrap().recv() {
+        loop {
+            let x = match rx.lock().unwrap().recv() {
+                Ok(task) => task,
+                Err(_) => break,
+            };
             let t = x.task;
             let a = p.start_task(w, &t);
             t.run();
             let b = p.finish_task(w, &t);
+
             v.push(TaskRecord {
                 id: t.id,
                 kind: t.kind,
@@ -115,8 +131,12 @@ impl Solution {
                 start: a - p.origin(),
                 finish: b - p.origin(),
             });
+        
         }
         v
+
+        // my fix: i made lock in its won loop before t.run() so that each task unlock immediately after 
+        // recieving a task so that other threads can start working as well
 
         // my comments: This section holds the baskground threads to pull tasks and run them
         // the variables include the worker id, rx a reciever for the messaging channel that tells them
