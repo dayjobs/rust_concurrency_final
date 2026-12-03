@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use crate::client::policy::{Capacity, Policy, WaitingTask};
 use crate::client::recording::{Counters, TaskRecord};
-use crate::client::workload::{NUM_WORKERS, Task};
+use crate::client::workload::{CPU_BUDGET, NUM_WORKERS, Task};
 use crate::engine::Pool;
 
 // my job manager!! first come first served, like the line at the store.
@@ -46,7 +46,7 @@ impl Policy for Solution {
 impl Solution {
     // job got sent to a worker so it takes a worker. budget is NOT counted here on purpose!!
     // the job is just sitting in the channel so why would it use budget. see on_start
-    pub(crate) fn on_dispatch(c: &mut Counters, _t: &Task) {
+    pub(crate) fn on_dispatch(c: &mut Counters, t: &Task) {
         c.workers_reserved += 1;
         c.dispatched += 1;
         c.cpu_reserved += t.cpu_cost;
@@ -66,7 +66,7 @@ impl Solution {
     }
 
     // ok NOW the job is actually running so NOW it uses budget. zero wasted budget
-    pub(crate) fn on_start(c: &mut Counters, t: &Task) {
+    pub(crate) fn on_start(c: &mut Counters, _t: &Task) {
         c.started += 1;
 
         // my fix: now start only increments counter
@@ -93,7 +93,7 @@ impl Solution {
     // ALSO stop when every job that came in is finished. jobs come nonstop so that
     // means we are done. this way it never gets stuck at the end!!
     pub(crate) fn should_stop(c: &Counters, e: bool, z: bool) -> bool {
-        e && z && (c.completed == c.arrived)
+        e && z && c.workers_reserved == 0
 
         // my fix: now program stops when producer finishes and nothing is waiting in line
         // also that every task arrived is complete

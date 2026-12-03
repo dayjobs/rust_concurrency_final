@@ -364,7 +364,7 @@ fn backfilling_allows_smaller_task_to_skip() {
     assert_eq!(result.counters.completed, 3);
 
     let task1 = result.tasks.iter().find(|t| t.id ==1).unwrap();
-    let task2 = result.tasks.iter().find(|t| t.id ==3).unwrap();
+    let task3 = result.tasks.iter().find(|t| t.id ==3).unwrap();
     assert!(
         task3.start < task1.finish,
         "Task 3 should have backfilled while Task 1 was still running"
@@ -377,7 +377,7 @@ fn staggered_bursts_respect_budget_and_doenst_stop_early(){
         queue.push_back(Task {
             id,
             kind: TaskKind::Io,
-            duration_ms: 20
+            duration_ms: 20,
             cpu_cost: 60,
         });
     }
@@ -385,7 +385,7 @@ fn staggered_bursts_respect_budget_and_doenst_stop_early(){
         Duration::from_millis(0),
         Duration::from_millis(1),
         Duration::from_millis(100),
-        Duration:;from_millis(101),
+        Duration::from_millis(101),
     ];
 
     let result = run_tasks_at(queue, arrivals);
