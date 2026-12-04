@@ -17,8 +17,16 @@ Step 3. Engagement
 
         After solving a minor problem of not having the rust externsion installed, i was finally able to run my tests. I noticed that the test engine was taking a long time to stop the program, which tells me that my should_stop code wrong. I have to exit out the test and analyze the engine.rs to see what it wants should_stop to do exactly. In engines run_manager functions, it already checks  if all tasks are completed in comparison to the tasks arrived. My should_stop is also checking for that instead of making sure there is no more workers are busy. After making that fix, i passed all 20 tests sucessfully. 
 
+        Running the baseline comparsion, i noticed that the baseline is faster than my solution, which means i need to reevaluate my solutions.rs 
+
 Step 4: Discourse
-    I believe the only struggles i had when implementing the solutions is the should_stop function where i didnt check the engine file first to see what exactly it wanted it to do. My other discourses finding the bugs. As a learning programmer, its easy to second guess yourself in what is right and wrong. Even though the original code works, finding out how to make it more efficient is challenging. Even after making changes, there can still be a more efficent way. Some things work and others dont which can get discouraging. 
+    Mario Vergara: 
+        
+        Mario identified 3 major problems in the code what were similar to mine: Premature Termination, Budget reservation, and worker concurreny. He discovered that the orinigal code is in FIFO queue causeing the jobs to be completed one by one. He discovered this by running tests targeting the jobs and cost and fixed it with putting the lock in a single loop seperate from the while loop so that it unlocks after dispatch. This is the same solution i came up with. He used this process of testing and debugging for all of the major problems and found that Duration-aware scheduling saved him 8.98% more time than the FIFO queue. He was very thorough in his process and had a clean layout of his thoughts. 
+
+    Emilio Lopez: 
+        
+        Emilio completed his process by trial and error. He started by fixing the solution.rs file to target the cpu budget overflowing. He fixed should_stop and dispatch to target the premature stop. Then he targeted the test.rs file to fix the baseline comparison with the solutions. He focuses on fixing policy::pop by implemented 5 test trials. He ended with a 9% margin saved time. He also had a clear thought process with how he attacked the problem 
 Step 5: Reflection
     I completed this final over the course of 4 days, and i really enjoyed the challenge. It felt like a dip into the real world of software coding. Learning how to apply threads, lock, unwrap, and notify while working on debuggings skills is what i learned from this final. I spent most of the assignment anaylzing the code and understanding what each line does for both the solution and test files. This helped me find bugs fast and figure out how to correct the code. 
 

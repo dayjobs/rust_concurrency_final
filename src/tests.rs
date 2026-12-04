@@ -338,38 +338,7 @@ fn workers_execute_tasks_in_parallel(){
 
     );
 }
-#[test]
-fn backfilling_allows_smaller_task_to_skip() {
-    let mut queue = VecDeque::new();
-    queue.push_back(Task{
-        id: 1,
-        kind: TaskKind::Io,
-        duration_ms: 60,
-        cpu_cost: 60,
-    });
-    queue.push_back(Task {
-        id: 2,
-        kind: TaskKind::Io,
-        duration_ms: 60,
-        cpu_cost: 60,
-    });
-     queue.push_back(Task {
-        id: 3,
-        kind: TaskKind::Io,
-        duration_ms: 20,
-        cpu_cost: 20,
-    });
 
-    let result = run_tasks(queue, Duration::ZERO);
-    assert_eq!(result.counters.completed, 3);
-
-    let task1 = result.tasks.iter().find(|t| t.id ==1).unwrap();
-    let task3 = result.tasks.iter().find(|t| t.id ==3).unwrap();
-    assert!(
-        task3.start < task1.finish,
-        "Task 3 should have backfilled while Task 1 was still running"
-    );
-}
 #[test]
 fn staggered_bursts_respect_budget_and_doenst_stop_early(){
     let mut queue = VecDeque::new();

@@ -4,24 +4,37 @@ use std::time::Duration;
 
 use crate::client::policy::{Capacity, Policy, WaitingTask};
 use crate::client::recording::{Counters, TaskRecord};
-use crate::client::workload::{CPU_BUDGET, NUM_WORKERS, Task};
+use crate::client::workload::{CPU_BUDGET, NUM_WORKERS, Task, TaskKind};
 use crate::engine::Pool;
 
 // my job manager!! first come first served, like the line at the store.
 // whoever came first goes first and nobody cuts. thats the fairest so its the best
 #[derive(Default)]
 pub(crate) struct Solution {
-    q: VecDeque<WaitingTask>, // my comment: creates a double ended queue 
+    cpu_q: VecDeque<WaitingTask>,
+    io_q: VecDeque<WaitingTask>, // my comment: creates a double ended queue 
 }
 
 impl Policy for Solution {
     fn push(&mut self, j: WaitingTask) {
-        self.q.push_back(j); // new jobs go to the back of the line
+        match j.task.kind {
+            TaskKind::Cpu => self.cpu_q.push_back(j),
+            TaskKind::Io => self.io_q.push_back(j),
+        } // new jobs go to the back of the line
     }
 
     fn pop(&mut self, f: Capacity, _t: Duration) -> Option<WaitingTask> {
-        let index = self.q.iter().position(|task| f.fits(task))?;
-        self.q.remove(index) 
+        if let Some(front_cpu) = self.cpu_q.front() {
+            if f.fits(front_cpu) {
+                return self.cpu_q.pop_front();
+            }
+        }
+        if let Some(front_io) = self.io_q.front() {
+            if f.fits(front_io) {
+                return self.io_q.pop_front();
+            }
+        }
+        None
     // my comment: this function is looking for a task at the front and 
     // seeing if there is enough resources (fits) and if there is it removes it from the line
     
@@ -32,8 +45,9 @@ impl Policy for Solution {
     }
 
     fn len(&self) -> usize {
-        self.q.len() // keeps track of the job size 
+        self.cpu_q.len() + self.io_q.len() // keeps track of the job size 
     }
+
 
         // my comments on this section of code after anyalizing: 
         // problem with this function is that is it making everyone wait until a job fits the resources and workers
