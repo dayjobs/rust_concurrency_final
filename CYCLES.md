@@ -17,7 +17,7 @@ Step 3. Engagement
 
         After solving a minor problem of not having the rust externsion installed, i was finally able to run my tests. I noticed that the test engine was taking a long time to stop the program, which tells me that my should_stop code wrong. I have to exit out the test and analyze the engine.rs to see what it wants should_stop to do exactly. In engines run_manager functions, it already checks  if all tasks are completed in comparison to the tasks arrived. My should_stop is also checking for that instead of making sure there is no more workers are busy. After making that fix, i passed all 20 tests sucessfully. 
 
-        Running the baseline comparsion, i noticed that the baseline is faster than my solution, which means i need to reevaluate my solutions.rs 
+        Running the baseline comparsion, i noticed that the baseline is faster than my solution, which means i need to reevaluate my solutions.rs. 
 
 Step 4: Discourse
     Mario Vergara: 
